@@ -46,10 +46,11 @@ def test_render_with_and_without_frontmatter() -> None:
 
 def test_fingerprint_of_returns_none_without_marker_or_digest() -> None:
     digest = source_digest("Body text\n")
-    no_marker_with_digest = (
-        f"# Human-owned instructions\n<!-- continuum-source-sha256: {digest} -->\n"
-    )
-    assert fingerprint_of(no_marker_with_digest) is None
+    marked = f"<!-- {GENERATED_MARKER} -->\n<!-- continuum-source-sha256: {digest} -->\n"
+    fingerprint = fingerprint_of(marked)
+    assert fingerprint is not None
+    assert fingerprint.source_sha256 == digest
+    assert fingerprint_of(marked.replace(GENERATED_MARKER, "")) is None
     only_marker = (
         f"<!-- {GENERATED_MARKER} -->\n<!-- Generated file. Do not edit by hand. -->\nBody text\n"
     )
